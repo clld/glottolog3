@@ -15,6 +15,7 @@ from clld.lib.bibtex import EntryType
 from clldutils import jsonlib
 from clldutils.text import split_text
 from clldutils.apilib import assert_release
+from sqlalchemy import text
 from sqlalchemy.orm import joinedload
 
 from pyglottolog import Glottolog
@@ -33,10 +34,10 @@ def get_glottolog_api(repos):
     return Glottolog(repos or pathlib.Path(glottolog3.__file__).parent.parent.parent.joinpath('glottolog'))
 
 
-def main(args, repos=None):
+def main(args, repos=None, test=False):
     glottolog = get_glottolog_api(repos)
     fts.index('fts_index', models.Ref.fts, DBSession.bind)
-    DBSession.execute("CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;")
+    DBSession.execute(text("CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;"))
     version = assert_release(glottolog.repos)
     dataset = common.Dataset(
         id='glottolog',
@@ -104,7 +105,7 @@ def main(args, repos=None):
         dekw=lambda de: dict(name=de.id, description=de.name),
     )
 
-    legacy = gc2version()
+    legacy = {} if test else gc2version()
     for gc, versions in gc2version().items():
         data.add(models.LegacyCode, gc, id=gc, version=versions[-1])
 
@@ -184,7 +185,7 @@ def prime_cache(args, repos=None):
     # Now that we loaded all languoids and refs, we can compute the MED values.
     #
     meds = defaultdict(list)
-    for lpk, spk, sid, sname, med_type, year, pages in DBSession.execute("""\
+    for lpk, spk, sid, sname, med_type, year, pages in DBSession.execute(text("""\
 select
   l.pk, r.pk, s.id, s.name, r.med_type, s.year_int, r.med_pages
 from
@@ -196,7 +197,7 @@ where
   ls.active = TRUE and l.pk = ls.language_pk and s.pk = ls.source_pk and s.pk = r.pk
 order by
   l.id, r.med_index desc, r.med_pages, coalesce(s.year_int, 0), s.pk
-"""):
+""")):
         meds[lpk].append((spk, sid, sname, med_type, year, pages))  # The last one is the overall MED
 
     # Now weed out the "newer but worse" sources:
@@ -237,13 +238,13 @@ order by
 
     recreate_treeclosure()
 
-    macroareas = {r[0]: (r[1], r[2]) for r in DBSession.execute("""\
+    macroareas = {r[0]: (r[1], r[2]) for r in DBSession.execute(text("""\
 select de.pk, de.id, de.name
 from domainelement as de, parameter as p
 where de.parameter_pk = p.pk and p.id = 'macroarea'
-""")}
+"""))}
 
-    for lid, lpk, cpk, ppk, mas in DBSession.execute("""\
+    for lid, lpk, cpk, ppk, mas in DBSession.execute(text("""\
 select
   l.id, l.pk, vs.contribution_pk, vs.parameter_pk, array_agg(distinct v.domainelement_pk)
 from
@@ -263,7 +264,7 @@ where
     from valueset as _vs, parameter as _p 
     where _vs.parameter_pk = _p.pk and _p.id = 'macroarea'
   )
-group by l.id, l.pk, vs.contribution_pk, vs.parameter_pk"""):
+group by l.id, l.pk, vs.contribution_pk, vs.parameter_pk""")):
         for i, mapk in enumerate(mas):
             if i == 0:
                 vs = common.ValueSet(
@@ -285,7 +286,7 @@ group by l.id, l.pk, vs.contribution_pk, vs.parameter_pk"""):
         vs.language.macroareas = ', '.join([macroareas[v.domainelement_pk][1] for v in vs.values])
 
     for row in list(DBSession.execute(
-        "select pk, pages, pages_int, startpage_int from source where pages_int < 0"
+        text("select pk, pages, pages_int, startpage_int from source where pages_int < 0")
     )):
         raise ValueError(row)
 

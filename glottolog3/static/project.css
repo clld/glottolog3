@@ -1,3 +1,50 @@
+.alert-success blockquote {
+  border-left: 5px solid #155724; /* Matches the dark green alert border */
+  color: #0b2e13;                 /* Deep green text (~11.2:1 contrast) */
+  margin-bottom: 10px;
+}
+
+.alert-success blockquote p {
+  color: #0b2e13;
+}
+
+.alert-success blockquote small {
+  color: #155724;                 /* Dark green attribution (~7.1:1 contrast) */
+}
+
+.alert {
+  background-color: #fff3cd;
+  border-color: #856404;
+  color: #533f03; /* ~8.8:1 contrast ratio */
+}
+
+.alert h4 {
+  color: #3b2d02;
+}
+
+.alert a {
+  color: #3b2d02;
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+/* .alert-success (Green) */
+.alert-success {
+  background-color: #d4edda;
+  border-color: #155724;
+  color: #0b2e13; /* ~11.2:1 contrast ratio */
+}
+
+.alert-success h4 {
+  color: #071f0d;
+}
+
+.alert-success a {
+  color: #071f0d;
+  text-decoration: underline;
+  font-weight: bold;
+}
+
 .gl-map-icon
 {
   border:1px solid black;

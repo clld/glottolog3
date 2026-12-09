@@ -209,8 +209,7 @@ class Languoid(CustomModelMixin, Language):
             its descendants.
         """
         
-        child_pks = DBSession.query(Languoid.pk)\
-            .filter(Languoid.father_pk == self.pk).subquery()
+        child_pks = DBSession.query(Languoid.pk).filter(Languoid.father_pk == self.pk)
         return DBSession.query(
             TreeClosureTable.parent_pk,
             Language.name,

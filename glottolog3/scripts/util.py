@@ -5,6 +5,7 @@ from clld.db.meta import DBSession
 from clld.db.models import common
 from clldutils import misc
 from clldutils.text import split_text
+from sqlalchemy import text
 
 from glottolog3.models import TreeClosureTable
 
@@ -165,5 +166,5 @@ def recreate_treeclosure(session=None):
       COALESCE(l.child_language_count, -1) != u.child_language_count OR
       COALESCE(l.child_dialect_count, -1) != u.child_dialect_count)"""]
     for s in sql:
-        session.execute(s)
-    session.execute('COMMIT')
+        session.execute(text(s))
+    session.execute(text('COMMIT'))

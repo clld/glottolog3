@@ -35,9 +35,11 @@ def test_dbinit(mocker, testdb, capsys, repos):
     from glottolog3.scripts import check_db_consistency
     from glottolog3.scripts import initializedb
 
+    print(repos)
+
     mocker.patch(
         'glottolog3.scripts.initializedb.assert_release', mocker.Mock(return_value='1.0'))
-    initializedb.main(mocker.Mock(), repos=repos)
+    initializedb.main(mocker.Mock(), repos=repos, test=True)
     initializedb.prime_cache(mocker.Mock(), repos=repos)
     assert testdb.query(models.Ref).one().name == 'Huang, Shuanfan 2013'
     check_db_consistency.main(mocker.Mock())

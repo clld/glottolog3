@@ -10,7 +10,7 @@ import json
 
 import attr
 from pyramid.view import view_config
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlalchemy.orm import aliased, joinedload
 from clld.web.adapters.geojson import GeoJson
 from clld.web.maps import Map, Layer, Legend
@@ -39,7 +39,7 @@ where
   and ll.pk = l.pk and ll.category in ('Spoken L1 Language', 'Sign Language')
 """.format(ppk)
     res = {}
-    for lid, aespk, aes_source, meds in DBSession.execute(sql):
+    for lid, aespk, aes_source, meds in DBSession.execute(text(sql)):
         meds = json.loads(meds)
         res[lid] = (aespk, meds[0] if meds else None, meds, aes_source)
     return res

@@ -85,10 +85,12 @@ class DialectFather(Check):
     """Father of a dialect is a language or dialect."""
 
     def invalid_query(self, session, **kw):
+        parent = orm.aliased(Languoid)
+
         return session.query(Languoid)\
             .filter_by(active=True, level=LanguoidLevel.dialect)\
             .order_by(Languoid.id)\
-            .join(Languoid.father, aliased=True)\
+            .join(parent.father)\
             .filter(Languoid.level.notin_(
                 [LanguoidLevel.language, LanguoidLevel.dialect]))
 
@@ -284,10 +286,10 @@ class MarkupRefLinks(Check):
     """Classification description source links are valid."""
 
     def invalid_query(self, session, **kw):
-        vs_rid = select([
+        vs_rid = select(
             ValueSet.pk,
             func.unnest(func.regexp_matches(
-                ValueSet.description, r'\*\*(\d+)\*\*', 'g')).label('ref_id')]).alias()
+                ValueSet.description, r'\*\*(\d+)\*\*', 'g')).label('ref_id')).alias()
         return session.query(ValueSet)\
             .filter(ValueSet.pk.in_(
                 session.query(vs_rid.c.pk)
