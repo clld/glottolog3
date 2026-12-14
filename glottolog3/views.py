@@ -199,7 +199,7 @@ def getLanguoids(name=False,
     elif country:
         return []  # pragma: no cover
     else:
-        query = query.join(LanguageIdentifier, Identifier)\
+        query = query.join(LanguageIdentifier).join(Identifier)\
             .filter(Identifier.type == IdentifierType.iso.value)\
             .filter(Identifier.name.contains(iso.lower()))
     return query
