@@ -28,6 +28,7 @@ classifiers = [
 dependencies = [
     "clld>=13.1",
     "clldmpg>=4.5",
+    "pyglottolog",
     "colander",
     "purl",
     "newick",
