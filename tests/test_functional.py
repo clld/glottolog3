@@ -14,6 +14,7 @@ import pytest
     ('get', '/news', 301, None),
     ('get_html', '/parameters/aes', None, None),
     ('get_json', '/parameters/aes.geojson', None, None),
+    ('get_html', '/glottolog?iso=heb', None, None),
     ('get', '/langdoc/langdocinformation', None, None),
     ('get', '/glottolog', None, None),
     ('get', '/glottolog?alnum=stan1295', 302, None),

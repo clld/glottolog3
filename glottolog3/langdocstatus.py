@@ -221,7 +221,7 @@ def language_query(req=None):
                 .filter(family.id.in_(families))
         countries = []
         for c in req.params.getall('country'):
-            countries.extend(c.split())
+            countries.extend([cc.upper() for cc in c.split()])
         if countries:
             query = query\
                 .join(common.ValueSet)\
@@ -279,7 +279,7 @@ def browser(req):
     for c in req.params.getall('country'):
         countries[c] = DBSession.query(common.DomainElement).join(common.Parameter)\
             .filter(common.Parameter.id == 'country')\
-            .filter(common.DomainElement.name == c)\
+            .filter(common.DomainElement.name == c.upper())\
             .one().description
 
     return {
